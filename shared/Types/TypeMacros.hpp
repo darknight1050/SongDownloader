@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "rapidjson-macros/shared/macros.hpp"
+#include "rapidjson-macros/macros.hpp"
 
 #include "../Exceptions.hpp"
 

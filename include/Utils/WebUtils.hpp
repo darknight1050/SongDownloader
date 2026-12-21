@@ -3,7 +3,7 @@
 #include <functional>
 #include <optional>
 
-#include "beatsaber-hook/shared/rapidjson.hpp"
+#include "beatsaber-hook/rapidjson.hpp"
 
 namespace WebUtils {
 

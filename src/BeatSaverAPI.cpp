@@ -7,10 +7,10 @@
 
 #include "zip.h"
 
-#include "songcore/shared/SongCore.hpp"
+#include "songcore/SongCore.hpp"
 
-#include "playlistcore/shared/PlaylistCore.hpp"
-#include "playlistcore/shared/Utils.hpp"
+#include "playlistcore/PlaylistCore.hpp"
+#include "playlistcore/Utils.hpp"
 
 #include "Exceptions.hpp"
 
@@ -92,12 +92,11 @@ namespace BeatSaver::API {
         }
     }
 
-    std::optional<BeatSaver::Page> SearchPaged(std::string query, int pageIndex, std::string sortOrder, std::string automapper, std::string ME, std::string NE, std::string Chroma) {
+    std::optional<BeatSaver::Page> SearchPaged(std::string query, int pageIndex, std::string sortOrder, std::string ME, std::string NE, std::string Chroma) {
         exception.clear();
         std::stringstream searchStream;
         searchStream << API_URL "/search/text/" << pageIndex;
         searchStream << "?sortOrder=" << sortOrder;
-        if (!automapper.empty()) searchStream << "&automapper=" << automapper;
         if (!query.empty()) searchStream << "&q=" << query;
         if (!ME.empty()) searchStream << "&me=" << ME;
         if (!NE.empty()) searchStream << "&noodle=" << NE;
@@ -161,7 +160,7 @@ namespace BeatSaver::API {
     bool DownloadBeatmap(const BeatSaver::Beatmap& beatmap) {
         if (beatmap.GetVersions().empty()) return true;
         auto levelsPath = SongCore::API::Loading::GetPreferredCustomLevelPath();
-        auto targetFolderName = fmt::format("{} ()[]{{}}%&.:,;=!-_ ({} - {})", beatmap.GetId(), beatmap.GetMetadata().GetSongName(), beatmap.GetMetadata().GetLevelAuthorName());
+        auto targetFolderName = FileUtils::FixIlegalName(fmt::format("{} ({} - {})", beatmap.GetId(), beatmap.GetMetadata().GetSongName(), beatmap.GetMetadata().GetLevelAuthorName()));
         auto targetFolder = levelsPath / targetFolderName;
         std::string data;
         WebUtils::Get(beatmap.GetVersions().front().GetDownloadURL(), FILE_DOWNLOAD_TIMEOUT, data);

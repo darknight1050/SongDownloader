@@ -1,7 +1,7 @@
 #include "CustomTypes/DownloadSongsSearchViewController.hpp"
 
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Image.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML-Lite/Creation/Image.hpp"
 #include "CustomLogger.hpp"
 
 using namespace UnityEngine;

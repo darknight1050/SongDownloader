@@ -1,9 +1,9 @@
-#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/api.hpp"
 #include "_config.h"
 
-#include "custom-types/shared/register.hpp"
+#include "custom-types/register.hpp"
 
-#include "bsml/shared/BSML.hpp"
+#include "bsml/BSML.hpp"
 
 #include "CustomLogger.hpp"
 #include "ModConfig.hpp"

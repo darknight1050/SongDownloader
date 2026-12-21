@@ -4,8 +4,8 @@
 #include "CustomLogger.hpp"
 #include "ModConfig.hpp"
 
-#include "bsml/shared/BSML.hpp"
-#include "bsml/shared/BSML/Components/Backgroundable.hpp"
+#include "bsml/BSML.hpp"
+#include "bsml/BSML/Components/Backgroundable.hpp"
 
 #include "UnityEngine/RectOffset.hpp"
 #include "UnityEngine/UI/LayoutElement.hpp"

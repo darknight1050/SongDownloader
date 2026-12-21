@@ -9,21 +9,21 @@
 #include "HMUI/InputFieldView.hpp"
 #include "TMPro/TextMeshProUGUI.hpp"
 
-#include "custom-types/shared/macros.hpp"
-#include "beatsaber-hook/shared/safeptr.hpp"
+#include "custom-types/macros.hpp"
+#include "beatsaber-hook/safeptr.hpp"
 #include "GlobalNamespace/LevelSelectionFlowCoordinator.hpp"
 #include "GlobalNamespace/SoloFreePlayFlowCoordinator.hpp"
 #include "Types/BeatSaver/Page.hpp"
 #include "Types/ScoreSaber/Page.hpp"
 #include "Types/ScoreSaber/Maps.hpp"
 
-#include "songcore/shared/SongCore.hpp"
+#include "songcore/SongCore.hpp"
 
 #include "BeatSaverAPI.hpp"
 #include "ScoreSaberAPI.hpp"
 
-#include "bsml/shared/BSML.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 
 #include <vector>
 

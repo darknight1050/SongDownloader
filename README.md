@@ -1,5 +1,20 @@
 # SongDownloader
 
+## Building
+
+Use QPM2 and Android NDK 30. Initialize the ZIP submodule before building.
+
+```sh
+git submodule update --init --recursive
+qpm2 restore
+qpm2 ndk resolve
+qpm2 qmod zip
+qpm2 qpkg --no-build songdownloader.qpkg
+```
+
+The QMOD gets the Beat Saber version from bs-cordl. Consumers can include
+`<songdownloader/BeatSaverAPI.hpp>` and `<songdownloader/ScoreSaberAPI.hpp>`.
+
 ## Credits
 
 * [Sc2ad](https://github.com/Sc2ad) and [jakibaki](https://github.com/jakibaki) - [beatsaber-hook](https://github.com/sc2ad/beatsaber-hook)

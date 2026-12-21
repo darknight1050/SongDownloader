@@ -5,7 +5,7 @@
 #include "CustomTypes/DownloadSongsFlowCoordinator.hpp"
 #include "ModConfig.hpp"
 
-#include "custom-types/shared/delegate.hpp"
+#include "custom-types/delegate.hpp"
 
 #include "UnityEngine/RectOffset.hpp"
 #include "UnityEngine/Rect.hpp"
@@ -24,9 +24,9 @@
 
 #include "GlobalNamespace/LevelBar.hpp"
 
-#include "bsml/shared/BSML/Components/ExternalComponents.hpp"
-#include "bsml/shared/BSML/Components/Backgroundable.hpp"
-#include "bsml/shared/BSML.hpp"
+#include "bsml/BSML/Components/ExternalComponents.hpp"
+#include "bsml/BSML/Components/Backgroundable.hpp"
+#include "bsml/BSML.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -112,12 +112,17 @@ void DownloadSongsSearchViewController::CreateEntries(Transform* parent) {
         levelBar->get_transform()->Find(songArtworkName)->set_localScale(Vector3(0.96f, 0.96f, 0.96f));
 
         Button* prefabDownloadButton = CreateUIButton(levelBarTransform, "Download", "PracticeButton", {0, 0}, {21.0f, 11.0f}, nullptr);
+        prefabDownloadButton->set_name("SongDownloaderDownloadButton");
         prefab->SetActive(false);
     }
     for(int i = 0; i < ENTRIES_PER_PAGE; i++) {
         auto copy = Object::Instantiate(prefab.ptr(), parent);
         LevelBar* copyLevelBar = copy->GetComponentInChildren<LevelBar*>();
-        Button* downloadButton = copy->GetComponentInChildren<Button*>();
+        // LevelBarBig can contain other buttons after solo gameplay. Bind the
+        // button we created, rather than whichever descendant Unity finds first.
+        auto downloadTransform = copyLevelBar->get_transform()->Find("SongDownloaderDownloadButton");
+        if (!downloadTransform) throw std::runtime_error("SongDownloader download button was not found");
+        Button* downloadButton = downloadTransform->GetComponent<Button*>();
         downloadButton->get_transform()->set_localPosition(Vector3(36.5f, -7.0f, 0.0f));
         Transform* artworkTransform = copyLevelBar->get_transform()->Find(songArtworkName);
         HMUI::ImageView* artwork = artworkTransform->GetComponent<HMUI::ImageView*>();
@@ -172,7 +177,18 @@ void DownloadSongsSearchViewController::CreateEntries(Transform* parent) {
                     });
                     update(SearchEntry::DownloadStatus::Downloaded, 100.0f);
                     SongCore::API::Loading::RefreshSongs(false).wait();
-                    update(SearchEntry::DownloadStatus::Loaded, 100.0f, true);
+                    // An updated download can replace an already loaded folder. The
+                    // incremental scan reuses its old BeatmapLevel (and old hash).
+                    if (!SongCore::API::Loading::GetLevelByHash(hash)) {
+                        LOG_INFO("Downloaded hash {} missing after incremental refresh; rebuilding loaded levels", hash);
+                        SongCore::API::Loading::RefreshSongs(true).wait();
+                    }
+                    if (SongCore::API::Loading::GetLevelByHash(hash))
+                        update(SearchEntry::DownloadStatus::Loaded, 100.0f, true);
+                    else {
+                        LOG_ERROR("Downloaded hash {} still missing after full refresh", hash);
+                        update(SearchEntry::DownloadStatus::Failed, -1.0f);
+                    }
                 };
                 auto progress = [update](float percentage) {
                     update(SearchEntry::DownloadStatus::Downloading,

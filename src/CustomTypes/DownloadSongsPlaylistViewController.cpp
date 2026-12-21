@@ -6,8 +6,8 @@
 #include "UnityEngine/UI/ContentSizeFitter.hpp"
 #include "UnityEngine/UI/LayoutElement.hpp"
 
-#include "playlistcore/shared/CustomTypes/CoverTableCell.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
+#include "playlistcore/CustomTypes/CoverTableCell.hpp"
+#include "bsml/BSML-Lite.hpp"
 
 DEFINE_TYPE(SongDownloader, DownloadSongsPlaylistViewController);
 

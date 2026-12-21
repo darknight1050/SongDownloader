@@ -14,7 +14,8 @@ on:
       - "**.yml"
       - "!.github/workflows/build-ndk.yml"
       - "**.json"
-      - "!qpm.json"
+      - "!qpm2.json"
+      - "!qpm2.shared.json"
       - "!mod.template.json"
       - "**.txt"
       - "!CMakeLists.txt"
@@ -30,12 +31,15 @@ env:
   module_id: songdownloader
   qmod_name: SongDownloader
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         name: Checkout
         with:
           submodules: true
@@ -52,37 +56,40 @@ jobs:
           echo "VERSION=${GITHUB_REF#refs/tags/v}" >> ${GITHUB_OUTPUT}
 
       # if we don't have a tag, don't do anything special
-      - name: Setup qpm
+      - name: Setup QPM2
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-        uses: Fernthedev/qpm-action@v1
+        uses: Fernthedev/qpm-action@v2
         with:
           workflow_token: ${{ secrets.GITHUB_TOKEN }}
           restore: true
           resolve_ndk: true
           cache: true
-          publish: false
 
       # if we have a tag, we are making a qpm release
-      - name: Setup qpm for release
+      - name: Setup QPM2 for release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: Fernthedev/qpm-action@v1
+        uses: Fernthedev/qpm-action@v2
         with:
           workflow_token: ${{ secrets.GITHUB_TOKEN }}
           restore: true
           resolve_ndk: true
           cache: true
-          publish: true
+          publish: late
           publish_token: ${{ secrets.QPM_PUBLISH_KEY }}
           version: ${{ steps.version.outputs.VERSION }}
           tag: ${{ steps.version.outputs.TAG }}
-          qpm_release_bin: true
-          qpm_debug_bin: true
-          qpm_qmod: ${{ env.qmod_name }}.qmod
 
-      - name: Build & Create Qmod
+      - name: Build SongDownloader and verify runtime downloads
         run: |
-          cd ${GITHUB_WORKSPACE}
-          qpm s qmod
+          qpm2 qmod zip
+          unzip -p SongDownloader.qmod mod.json | jq -e --slurpfile qpm qpm2.json '
+            [.dependencies[] | select(.required and .downloadIfMissing) | .id] as $included |
+            [$qpm[0].dependencies | to_entries[] | select(.value.qmod == "required") | .key] - $included |
+            if length == 0 then true else error("Missing QMOD downloads for \(join(", "))") end'
+
+      - name: Validate QPM2 package
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: qpm2 qpkg --no-build songdownloader.qpkg
 
       - name: Get Library Name
         id: libname
@@ -93,39 +100,35 @@ jobs:
           echo "NAME=${files[0]}" >> ${GITHUB_OUTPUT}
 
       - name: Rename debug artifact
-        run: mv "./build/debug/${{ steps.libname.outputs.NAME }}" "./build/debug_${{ steps.libname.outputs.NAME }}"
+        run: cp "./build/debug/${{ steps.libname.outputs.NAME }}" "./build/debug_${{ steps.libname.outputs.NAME }}"
 
       - name: Upload non-debug artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.libname.outputs.NAME }}
           path: ./build/${{ steps.libname.outputs.NAME }}
           if-no-files-found: error
 
       - name: Upload debug artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debug_${{ steps.libname.outputs.NAME }}
           path: ./build/debug_${{ steps.libname.outputs.NAME }}
           if-no-files-found: error
 
       - name: Upload qmod artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{env.qmod_name}}.qmod
           path: ./${{ env.qmod_name }}.qmod
           if-no-files-found: error
 
-      # if we had a tag, we should make a release
-      - name: Upload release artifacts
+      # The QPM2 action adds the QMOD, release library and QPKG to this draft.
+      - name: Upload debug library to draft release
         if: startsWith(github.ref, 'refs/tags/v')
-        id: upload_file_release
-        uses: softprops/action-gh-release@v0.1.15
+        uses: softprops/action-gh-release@v3.0.5
         with:
-          tag_name: ${{ github.event.inputs.version }}
-          files: |
-            ./build/${{ steps.libname.outputs.NAME }}
-            ./build/debug_${{ steps.libname.outputs.NAME }}
-            ./${{ env.qmod_name }}.qmod
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ steps.version.outputs.TAG }}
+          draft: true
+          fail_on_unmatched_files: true
+          files: ./build/debug_${{ steps.libname.outputs.NAME }}

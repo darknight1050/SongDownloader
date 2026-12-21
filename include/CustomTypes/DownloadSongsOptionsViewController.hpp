@@ -1,9 +1,9 @@
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 
 #include "HMUI/ViewController.hpp"
-#include "bsml/shared/BSML/Components/Settings/DropdownListSetting.hpp"
+#include "bsml/BSML/Components/Settings/DropdownListSetting.hpp"
 
 DECLARE_CLASS_CODEGEN(SongDownloader, DownloadSongsOptionsViewController, HMUI::ViewController) {
     DECLARE_INSTANCE_FIELD(BSML::DropdownListSetting*, Automapper);
