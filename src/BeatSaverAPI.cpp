@@ -4,7 +4,7 @@
 
 #include "Utils/JsonRequest.hpp"
 #include "Utils/MediaRequest.hpp"
-#include "Utils/ScoreSaberRequest.hpp"
+#include "Utils/ScoreSaberDownload.hpp"
 #include "Utils/FileUtils.hpp"
 
 #include "zip.h"
@@ -176,7 +176,7 @@ namespace BeatSaver::API {
     void DownloadBeatmapAsync(const ScoreSaber::Song& song, std::function<void(bool)> finished, std::function<void(float)> progressUpdate) {
         // Probably a deprecated method of downloading maps, but at least will work if map has isn't up to date https://api.beatsaver.com/download/key/1b236
         std::string hash = song.GetId();
-        if (!ScoreSaber::API::Detail::IsBeatSaverHash(hash)) {
+        if (!Detail::IsBeatSaverHash(hash)) {
             if (finished) finished(true);
             return;
         }
@@ -201,16 +201,30 @@ namespace BeatSaver::API {
     }
 
     void DownloadBeatmapAsync(const ScoreSaber::Map& map, std::function<void(bool)> finished, std::function<void(float)> progressUpdate) {
-        if (!ScoreSaber::API::Detail::IsBeatSaverHash(map.GetHash())) {
-            if (finished) finished(true);
+        Detail::DownloadScoreSaberMap(map, std::move(finished), std::move(progressUpdate), nullptr);
+    }
+
+    void Detail::DownloadScoreSaberMap(const ScoreSaber::Map& map, std::function<void(bool)> finished,
+                                      std::function<void(float)> progressUpdate, std::function<void()> unavailable) {
+        if (!IsBeatSaverHash(map.GetHash())) {
+            if (unavailable) unavailable();
+            else if (finished) finished(true);
             return;
         }
-        GetBeatmapByHashAsync(map.GetHash(), [finished, progressUpdate](const std::optional<BeatSaver::Beatmap>& beatmap) {
-            if (beatmap)
-                DownloadBeatmapAsync(*beatmap, finished, progressUpdate);
-            else if (finished)
-                finished(true);
-        });
+        GetBeatmapByHashAsync(map.GetHash(), [hash = map.GetHash(), finished, progressUpdate, unavailable]
+            (const std::optional<BeatSaver::Beatmap>& beatmap) {
+                if (beatmap) {
+                    if (const auto* version = FindVersion(*beatmap, hash)) {
+                        DownloadBeatmapAsync(*beatmap, *version, finished, progressUpdate);
+                        return;
+                    }
+                    if (unavailable) {
+                        unavailable();
+                        return;
+                    }
+                }
+                if (finished) finished(true);
+            });
     }
 
     void GetCoverImageAsync(const BeatSaver::Beatmap& beatmap, std::function<void(std::vector<uint8_t>)> finished, std::function<void(float)> progressUpdate) {

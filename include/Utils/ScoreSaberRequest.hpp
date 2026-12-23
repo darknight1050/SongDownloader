@@ -16,11 +16,6 @@ namespace ScoreSaber::API::Detail {
         return "https://scoresaber.com" + image;
     }
 
-    // ScoreSaber also lists built-in songs and legacy 32-character identifiers.
-    inline bool IsBeatSaverHash(std::string_view hash) {
-        return hash.size() == 40 && hash.find_first_not_of("0123456789abcdefABCDEF") == std::string_view::npos;
-    }
-
     inline std::string MapsURL(ListCategory list, std::string_view query,
                                std::optional<bool> ranked, std::optional<bool> qualified, int pageIndex) {
         std::string sort;

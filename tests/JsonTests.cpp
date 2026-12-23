@@ -3,6 +3,7 @@
 #include "Utils/JsonRequest.hpp"
 #include "Utils/MediaRequest.hpp"
 #include "Utils/ScoreSaberRequest.hpp"
+#include "Utils/ScoreSaberDownload.hpp"
 
 #include <atomic>
 #include <cstdlib>
@@ -133,12 +134,24 @@ namespace {
         CHECK(!Detail::MapsURL(ListCategory::Trending, "", {}, {}, 0).contains("status="));
         CHECK(Detail::MapsURL(ListCategory::Trending, "", true, {}, 0).ends_with("&status=RANKED"));
         CHECK(Detail::MapsURL(ListCategory::Trending, "", false, {}, 0).ends_with("&status=UNRANKED,QUALIFIED,LOVED"));
-        CHECK(Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971E"));
-        CHECK(Detail::IsBeatSaverHash("e0f1a577cc8f78ca508b73d48bd624ade7a05a45"));
-        CHECK(!Detail::IsBeatSaverHash(""));
-        CHECK(!Detail::IsBeatSaverHash("ost_GoneForGood"));
-        CHECK(!Detail::IsBeatSaverHash("CF9CB604BF1D8F17021BB20CD5CDE220"));
-        CHECK(!Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971Z"));
+        CHECK(BeatSaver::API::Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971E"));
+        CHECK(BeatSaver::API::Detail::IsBeatSaverHash("e0f1a577cc8f78ca508b73d48bd624ade7a05a45"));
+        CHECK(!BeatSaver::API::Detail::IsBeatSaverHash(""));
+        CHECK(!BeatSaver::API::Detail::IsBeatSaverHash("ost_GoneForGood"));
+        CHECK(!BeatSaver::API::Detail::IsBeatSaverHash("CF9CB604BF1D8F17021BB20CD5CDE220"));
+        CHECK(!BeatSaver::API::Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971Z"));
+    }
+
+    void VersionTests() {
+        using BeatSaver::API::Detail::FindVersion;
+        BeatSaver::Beatmap map;
+        constexpr auto oldHash = "407B451A54CD193889BE6772296C3A549C0B3F8D";
+        CHECK(!FindVersion(map, oldHash));
+        map.versions.emplace_back().hash = "91c70392fc1b3e2888405e9ad9831cac066c3615";
+        CHECK(!FindVersion(map, oldHash));
+        CHECK(FindVersion(map, "91C70392FC1B3E2888405E9AD9831CAC066C3615") == &map.versions.front());
+        map.versions.emplace_back().hash = oldHash;
+        CHECK(FindVersion(map, oldHash) == &map.versions.back());
     }
 
     void MediaTests() {
@@ -206,6 +219,7 @@ int main() {
     BeatSaverTests();
     ScoreSaberTests();
     RequestTests();
+    VersionTests();
     ErrorTests();
     MediaTests();
     namespace Json = SongDownloader::Json;

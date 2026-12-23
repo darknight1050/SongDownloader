@@ -2,6 +2,7 @@
 
 #include "CustomLogger.hpp"
 #include "Utils/ApiError.hpp"
+#include "Utils/ScoreSaberDownload.hpp"
 #include "CustomTypes/DownloadSongsPlaylistViewController.hpp"
 #include "CustomTypes/DownloadSongsFlowCoordinator.hpp"
 #include "ModConfig.hpp"
@@ -199,8 +200,9 @@ void DownloadSongsSearchViewController::CreateEntries(Transform* parent) {
                     const auto map = entry.GetBeatmap();
                     BeatSaver::API::DownloadBeatmapAsync(map, finished, progress);
                 } else {
-                    const auto song = entry.GetSongScoreSaber();
-                    BeatSaver::API::DownloadBeatmapAsync(song, finished, progress);
+                    BeatSaver::API::Detail::DownloadScoreSaberMap(entry.GetSongScoreSaber(), finished, progress, [update] {
+                        update(SearchEntry::DownloadStatus::Unavailable, -1.0f);
+                    });
                 }
             }
         ));

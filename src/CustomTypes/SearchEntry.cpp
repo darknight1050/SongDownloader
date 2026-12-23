@@ -3,7 +3,7 @@
 #include "bsml/BSML/MainThreadScheduler.hpp"
 #include "bsml/BSML-Lite/Creation/Image.hpp"
 #include "CustomLogger.hpp"
-#include "Utils/ScoreSaberRequest.hpp"
+#include "Utils/ScoreSaberDownload.hpp"
 
 using namespace UnityEngine;
 using namespace UnityEngine::UI;
@@ -173,7 +173,7 @@ std::string SearchEntry::GetSongHash() {
         hash = map.GetVersions().front().GetHash();
     }
     else {
-        if (!ScoreSaber::API::Detail::IsBeatSaverHash(SSsong.GetHash())) return {};
+        if (!BeatSaver::API::Detail::IsBeatSaverHash(SSsong.GetHash())) return {};
         hash = SSsong.GetHash();
     }
     std::transform(hash.begin(), hash.end(), hash.begin(), toupper);
