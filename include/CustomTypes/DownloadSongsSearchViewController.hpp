@@ -25,6 +25,7 @@
 #include "bsml/BSML.hpp"
 #include "bsml/BSML/MainThreadScheduler.hpp"
 
+#include <atomic>
 #include <vector>
 
 #define MAX_SPRITES 150
@@ -99,7 +100,7 @@ public:
     void GoToSong(SongDownloader::SearchEntry entry);
     void EnterSolo(GlobalNamespace::BeatmapLevel* level);
 
-    static int searchIndex;
+    static std::atomic<int> searchIndex;
 
     static int searchPage;
     static int lastSearchPage;

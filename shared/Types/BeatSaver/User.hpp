@@ -1,15 +1,26 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <optional>
+#include <string>
+
 #include "UserStats.hpp"
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(UserDetail) {
-        ERROR_CHECK
-        GETTER_VALUE(int, Id, "id");
-        GETTER_VALUE(std::string, Username, "name");
-        GETTER_VALUE_OPTIONAL(std::string, Hash, "hash");
-        GETTER_VALUE(std::string, AvatarURL, "avatar");
-        GETTER_VALUE_OPTIONAL(bool, Testplay, "testplay");
-        GETTER_CLASS_OPTIONAL(BeatSaver::UserStats, Stats, "stats");
+    struct UserDetail {
+        int id{};
+        std::string name;
+        std::optional<std::string> hash;
+        std::string avatar;
+        std::optional<bool> testplay;
+        std::optional<BeatSaver::UserStats> stats;
+
+        const int& GetId() const { return id; }
+        const std::string& GetUsername() const { return name; }
+        std::optional<std::string> GetHash() const { return hash; }
+        const std::string& GetAvatarURL() const { return avatar; }
+        std::optional<bool> GetTestplay() const { return testplay; }
+        std::optional<BeatSaver::UserStats> GetStats() const { return stats; }
+
+        bool operator==(const UserDetail&) const = default;
     };
 }

@@ -1,19 +1,37 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <optional>
+#include <string>
+
 #include "UserDiffStats.hpp"
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(UserStats) {
-        ERROR_CHECK
-        GETTER_VALUE_DEFAULT(int, TotalUpvotes, 0, "totalUpvotes");
-        GETTER_VALUE_DEFAULT(int, TotalDownvotes, 0, "totalDownvotes");
-        GETTER_VALUE_DEFAULT(int, TotalMaps, 0, "totalMaps");
-        GETTER_VALUE_DEFAULT(int, RankedMaps, 0, "rankedMaps");
-        GETTER_VALUE_DEFAULT(float, AvgBpm, 0.0f, "avgBpm");
-        GETTER_VALUE_DEFAULT(float, AvgScore, 0.0f, "avgScore");
-        GETTER_VALUE_DEFAULT(float, AvgDuration, 0.0f, "avgDuration");
-        GETTER_VALUE_OPTIONAL(std::string, FirstUpload, "firstUpload");
-        GETTER_VALUE_OPTIONAL(std::string, LastUpload, "lastUpload");
-        GETTER_VALUE(BeatSaver::UserDiffStats, DiffStats, "diffStats");
+    struct UserStats {
+        static constexpr int noCount = 0;
+        static constexpr float noAverage = 0.0f;
+
+        std::optional<int> totalUpvotes;
+        std::optional<int> totalDownvotes;
+        std::optional<int> totalMaps;
+        std::optional<int> rankedMaps;
+        std::optional<float> avgBpm;
+        std::optional<float> avgScore;
+        std::optional<float> avgDuration;
+        std::optional<std::string> firstUpload;
+        std::optional<std::string> lastUpload;
+        BeatSaver::UserDiffStats diffStats;
+
+        const int& GetTotalUpvotes() const { return totalUpvotes ? *totalUpvotes : noCount; }
+        const int& GetTotalDownvotes() const { return totalDownvotes ? *totalDownvotes : noCount; }
+        const int& GetTotalMaps() const { return totalMaps ? *totalMaps : noCount; }
+        const int& GetRankedMaps() const { return rankedMaps ? *rankedMaps : noCount; }
+        const float& GetAvgBpm() const { return avgBpm ? *avgBpm : noAverage; }
+        const float& GetAvgScore() const { return avgScore ? *avgScore : noAverage; }
+        const float& GetAvgDuration() const { return avgDuration ? *avgDuration : noAverage; }
+        std::optional<std::string> GetFirstUpload() const { return firstUpload; }
+        std::optional<std::string> GetLastUpload() const { return lastUpload; }
+        const BeatSaver::UserDiffStats& GetDiffStats() const { return diffStats; }
+
+        bool operator==(const UserStats&) const = default;
     };
 }

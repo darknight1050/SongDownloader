@@ -80,10 +80,6 @@
         "versionRange": "^1.7.4",
         "qmod": "required"
       },
-      "rapidjson-macros": {
-        "versionRange": "^3.0.1",
-        "qmod": "none"
-      },
       "reflectcpp": {
         "versionRange": "^0.27.1",
         "qmod": "required"
@@ -224,12 +220,6 @@
       "restoredBinaries": [
         "build/libplaylistcore.so"
       ],
-      "restoredEnv": {}
-    },
-    "rapidjson-macros": {
-      "restoredVersion": "3.0.1",
-      "qpkgChecksum": "1076be161746f07bb068238e13771bcfa38e76113e416731fbd5c883e89b12b7",
-      "restoredBinaries": [],
       "restoredEnv": {}
     },
     "reflectcpp": {

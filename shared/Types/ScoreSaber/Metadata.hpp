@@ -1,11 +1,15 @@
 #pragma once
-#include "../TypeMacros.hpp"
 
 namespace ScoreSaber {
-    DECLARE_JSON_STRUCT(Metadata_t) {
-        ERROR_CHECK
-        GETTER_VALUE(unsigned int, Total, "total");
-        GETTER_VALUE(int, Page, "page");
-        GETTER_VALUE(int, ItemsPerPage, "itemsPerPage");
+    struct Metadata_t {
+        unsigned int total{};
+        int page{};
+        int itemsPerPage{};
+
+        const unsigned int& GetTotal() const { return total; }
+        const int& GetPage() const { return page; }
+        const int& GetItemsPerPage() const { return itemsPerPage; }
+
+        bool operator==(const Metadata_t&) const = default;
     };
 }

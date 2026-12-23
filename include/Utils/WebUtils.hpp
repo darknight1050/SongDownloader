@@ -1,13 +1,8 @@
 #pragma once
 #include <string>
 #include <functional>
-#include <optional>
-
-#include "beatsaber-hook/rapidjson.hpp"
 
 namespace WebUtils {
-
-    std::optional<rapidjson::Document> GetJSON(std::string url);
 
     long Get(std::string url, std::string& val);
 
@@ -16,7 +11,5 @@ namespace WebUtils {
     void GetAsync(std::string url, std::function<void(long, std::string)> finished, std::function<void(float)> progressUpdate = nullptr);
 
     void GetAsync(std::string url, long timeout, std::function<void(long, std::string)> finished, std::function<void(float)> progressUpdate = nullptr);
-
-    void GetJSONAsync(std::string url, std::function<void(long, bool, rapidjson::Document&)> finished);
 
 }

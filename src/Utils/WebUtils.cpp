@@ -5,6 +5,8 @@
 #include "libcurl/curl.h"
 #include "libcurl/easy.h"
 #include <sstream>
+#include <thread>
+#include <utility>
 
 #define TIMEOUT 10
 #define USER_AGENT "QuestSongDownloader/" VERSION " (+https://github.com/darknight1050/SongDownloader)"
@@ -92,16 +94,6 @@ namespace WebUtils {
         return newLength;
     }
 
-    std::optional<rapidjson::Document> GetJSON(std::string url) {
-        std::string data;
-        Get(url, data);
-        rapidjson::Document document;
-        document.Parse(data);
-        if(document.HasParseError() || !document.IsObject())
-            return std::nullopt;
-        return document;
-    }
-
     long Get(std::string url, std::string& val) {
         return Get(url, TIMEOUT, val);
     }
@@ -142,7 +134,7 @@ namespace WebUtils {
         curl_easy_cleanup(curl);
         curl_slist_free_all(headers);
 
-        return httpCode;
+        return res == CURLE_OK ? httpCode : 0L;
     }
 
     struct ProgressUpdateWrapper {
@@ -206,20 +198,9 @@ namespace WebUtils {
                 curl_easy_cleanup(curl);
                 curl_slist_free_all(headers);
                 delete wrapper;
-                finished(httpCode, val);
+                finished(res == CURLE_OK ? httpCode : 0L, std::move(val));
             }
         );
         t.detach();
     }
-
-    void GetJSONAsync(std::string url, std::function<void(long, bool, rapidjson::Document&)> finished) {
-        GetAsync(url,
-            [finished] (long httpCode, std::string data) {
-                rapidjson::Document document;
-                document.Parse(data);
-                finished(httpCode, document.HasParseError() || !document.IsObject(), document);
-            }
-        );
-    }
-
 }

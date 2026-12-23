@@ -1,12 +1,15 @@
 #pragma once
-#include "../TypeMacros.hpp"
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(BeatmapParitySummary) {
-        ERROR_CHECK
-        GETTER_VALUE(int, Errors, "errors");
-        GETTER_VALUE(int, Warns, "warns");
-        GETTER_VALUE(int, Resets, "resets");
-        
+    struct BeatmapParitySummary {
+        int errors{};
+        int warns{};
+        int resets{};
+
+        const int& GetErrors() const { return errors; }
+        const int& GetWarns() const { return warns; }
+        const int& GetResets() const { return resets; }
+
+        bool operator==(const BeatmapParitySummary&) const = default;
     };
 }

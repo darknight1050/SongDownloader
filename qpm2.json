@@ -87,10 +87,6 @@
     "libcurl": {
       "versionRange": "^8.23.0",
       "qmod": "required"
-    },
-    "rapidjson-macros": {
-      "versionRange": "^3.0.1",
-      "qmod": "none"
     }
   },
   "devDependencies": {

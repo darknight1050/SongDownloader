@@ -6,6 +6,15 @@
 #include <string_view>
 
 namespace ScoreSaber::API::Detail {
+    inline std::string CoverURL(std::string image) {
+        // The legacy API still returns paths from before covers moved to the CDN.
+        std::erase(image, '\\');
+        constexpr std::string_view oldPath = "/imports/images/songs/";
+        if (image.starts_with(oldPath)) return "https://cdn.scoresaber.com/covers/" + image.substr(oldPath.size());
+        if (image.starts_with("https://")) return image;
+        return "https://scoresaber.com" + image;
+    }
+
     inline std::string EncodeSearch(std::string_view query) {
         constexpr char hex[] = "0123456789ABCDEF";
         std::string encoded;

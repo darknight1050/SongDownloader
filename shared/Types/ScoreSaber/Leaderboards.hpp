@@ -1,12 +1,19 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <optional>
+#include <vector>
+
 #include "Leaderboard.hpp"
 #include "Metadata.hpp"
 
 namespace ScoreSaber {
-    DECLARE_JSON_STRUCT(Leaderboards) {
-        ERROR_CHECK
-        GETTER_VALUE(std::vector<ScoreSaber::Leaderboard>, Leaderboards, "leaderboards");
-        GETTER_VALUE_OPTIONAL(Metadata_t, Metadata, "metadata");
+    struct Leaderboards {
+        std::vector<ScoreSaber::Leaderboard> leaderboards;
+        std::optional<Metadata_t> metadata;
+
+        const std::vector<ScoreSaber::Leaderboard>& GetLeaderboards() const { return leaderboards; }
+        std::optional<Metadata_t> GetMetadata() const { return metadata; }
+
+        bool operator==(const Leaderboards&) const = default;
     };
 }

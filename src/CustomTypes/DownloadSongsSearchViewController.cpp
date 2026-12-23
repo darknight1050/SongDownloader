@@ -1,6 +1,7 @@
 #include "CustomTypes/DownloadSongsSearchViewController.hpp"
 
 #include "CustomLogger.hpp"
+#include "Utils/ApiError.hpp"
 #include "CustomTypes/DownloadSongsPlaylistViewController.hpp"
 #include "CustomTypes/DownloadSongsFlowCoordinator.hpp"
 #include "ModConfig.hpp"
@@ -54,7 +55,7 @@ namespace SongDownloader {
 
 DEFINE_TYPE(SongDownloader, DownloadSongsSearchViewController);
 
-int DownloadSongsSearchViewController::searchIndex = 0;
+std::atomic<int> DownloadSongsSearchViewController::searchIndex{0};
 
 int DownloadSongsSearchViewController::searchPage = 0;
 int DownloadSongsSearchViewController::lastSearchPage = -1;
@@ -144,7 +145,7 @@ void DownloadSongsSearchViewController::CreateEntries(Transform* parent) {
                 entry.UpdateDownloadProgress(false);
 
                 // Workers capture immutable values, and only touch the row on the main thread.
-                auto update = [controller = UnityW<DownloadSongsSearchViewController>(this), hash]
+                auto update = [controller = safe_ptr<DownloadSongsSearchViewController*>(this), hash]
                     (SearchEntry::DownloadStatus status, float progress, bool checkLoaded = false) {
                     BSML::MainThreadScheduler::Schedule([controller, hash, status, progress, checkLoaded] {
                         if (!controller) return;
@@ -220,7 +221,7 @@ void DownloadSongsSearchViewController::SearchKey(int currentSearchIndex) {
             [this, currentSearchIndex](std::optional<BeatSaver::Beatmap> beatmap) {
                 if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                     BSML::MainThreadScheduler::Schedule(
-                        [this, currentSearchIndex, beatmap] {
+                        [this, currentSearchIndex, beatmap = std::move(beatmap), error = Json::requestError] {
                             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                                 if (beatmap.has_value()) {
                                     loadingControl->Hide();
@@ -230,7 +231,7 @@ void DownloadSongsSearchViewController::SearchKey(int currentSearchIndex) {
                                     }
                                 }
                                 else {
-                                    if (!BeatSaver::API::exception.empty()) loadingControl->ShowText(BeatSaver::API::exception, true);
+                                    if (!error.empty()) loadingControl->ShowText(error, true);
                                     else loadingControl->ShowText("No Song Found for Key!", true);
                                 }
                             }
@@ -248,11 +249,11 @@ void DownloadSongsSearchViewController::SearchSongs(int currentSearchIndex) {
         [this, currentSearchIndex](std::optional<BeatSaver::Page> page) {
             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, page] {
+                    [this, currentSearchIndex, page = std::move(page), error = Json::requestError] {
                         if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                             if (page && UpdatePagination(*page)) return;
                             if (page.has_value() && !page.value().GetDocs().empty()) {
-                                auto maps = page.value().GetDocs();
+                                const auto& maps = page.value().GetDocs();
                                 auto mapsSize = maps.size();
                                 int mapIndex = 0;
                                 for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -269,7 +270,7 @@ void DownloadSongsSearchViewController::SearchSongs(int currentSearchIndex) {
                                 }
                             }
                             else {
-                                if (!BeatSaver::API::exception.empty()) loadingControl->ShowText(BeatSaver::API::exception, true);
+                                if (!error.empty()) loadingControl->ShowText(error, true);
                                 else if (DownloadSongsSearchViewController::SearchQuery.empty()) loadingControl->ShowText("No Results,\nis your Internet working?", true);
                                 else loadingControl->ShowText("No Songs Found!", true);
                             }
@@ -291,17 +292,17 @@ void DownloadSongsSearchViewController::SearchUser(int currentSearchIndex) {
         BeatSaver::API::GetUserByNameAsync(DownloadSongsSearchViewController::SearchQuery,
             [this, currentSearchIndex](std::optional<BeatSaver::UserDetail> User) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, User]() {
+                    [this, currentSearchIndex, User = std::move(User), error = Json::requestError]() {
                         if (currentSearchIndex != DownloadSongsSearchViewController::searchIndex) return;
                         if (User.has_value()) {
                             BeatSaver::API::GetBeatmapByUserIdAsync(User.value().GetId(), DownloadSongsSearchViewController::searchPage,
                                 [this, currentSearchIndex](std::optional<BeatSaver::Page> page) {
                                     BSML::MainThreadScheduler::Schedule(
-                                        [this, currentSearchIndex, page]() {
+                                        [this, currentSearchIndex, page = std::move(page), error = Json::requestError]() {
                                             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                                                 if (page && UpdatePagination(*page)) return;
                                                 if (page.has_value() && !page.value().GetDocs().empty()) {
-                                                    auto maps = page.value().GetDocs();
+                                                    const auto& maps = page.value().GetDocs();
                                                     auto mapsSize = maps.size();
                                                     int mapIndex = 0;
                                                     for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -317,7 +318,7 @@ void DownloadSongsSearchViewController::SearchUser(int currentSearchIndex) {
                                                         mapIndex++;
                                                     }
                                                 } else {
-                                                    if (!BeatSaver::API::exception.empty() && BeatSaver::API::exception != "Not Found") loadingControl->ShowText(BeatSaver::API::exception, true);
+                                                    if (!error.empty() && error != "Not Found") loadingControl->ShowText(error, true);
                                                     else loadingControl->ShowText("No Songs Found for given User!", true);
                                                 }
                                             }
@@ -326,7 +327,7 @@ void DownloadSongsSearchViewController::SearchUser(int currentSearchIndex) {
                                 }
                             );
                         } else {
-                            if (!BeatSaver::API::exception.empty() && BeatSaver::API::exception != "Not Found") loadingControl->ShowText(BeatSaver::API::exception, true);
+                            if (!error.empty() && error != "Not Found") loadingControl->ShowText(error, true);
                             else loadingControl->ShowText("No User Found!", true);
                         }
                     }
@@ -342,11 +343,11 @@ void DownloadSongsSearchViewController::GetTrending(int currentSearchIndex) {
         [this, currentSearchIndex](std::optional<ScoreSaber::Maps> page) {
             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, page] {
+                    [this, currentSearchIndex, page = std::move(page), error = Json::requestError] {
                         if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                             if (page && UpdatePagination(*page)) return;
                             if (page.has_value() && !page.value().GetData().empty()) {
-                                auto songs = page.value().GetData();
+                                const auto& songs = page.value().GetData();
                                 auto songsSize = songs.size();
                                 int songIndex = 0;
                                 for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -363,7 +364,7 @@ void DownloadSongsSearchViewController::GetTrending(int currentSearchIndex) {
                                 }
                             }
                             else {
-                                if (!ScoreSaber::API::exception.empty()) loadingControl->ShowText(ScoreSaber::API::exception, true);
+                                if (!error.empty()) loadingControl->ShowText(error, true);
                                 else if (DownloadSongsSearchViewController::SearchQuery.empty()) loadingControl->ShowText("No Results,\nis your Internet working?", true);
                                 else loadingControl->ShowText("No Songs Found!", true);
                             }
@@ -380,11 +381,11 @@ void DownloadSongsSearchViewController::GetLatestRanked(int currentSearchIndex) 
         [this, currentSearchIndex](std::optional<ScoreSaber::Maps> page) {
             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, page] {
+                    [this, currentSearchIndex, page = std::move(page), error = Json::requestError] {
                         if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                             if (page && UpdatePagination(*page)) return;
                             if (page.has_value() && !page.value().GetData().empty()) {
-                                auto songs = page.value().GetData();
+                                const auto& songs = page.value().GetData();
                                 auto songsSize = songs.size();
                                 int songIndex = 0;
                                 for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -401,7 +402,7 @@ void DownloadSongsSearchViewController::GetLatestRanked(int currentSearchIndex) 
                                 }
                             }
                             else {
-                                if (!ScoreSaber::API::exception.empty()) loadingControl->ShowText(ScoreSaber::API::exception, true);
+                                if (!error.empty()) loadingControl->ShowText(error, true);
                                 else if (DownloadSongsSearchViewController::SearchQuery.empty()) loadingControl->ShowText("No Results,\nis your Internet working?", true);
                                 else loadingControl->ShowText("No Songs Found!", true);
                             }
@@ -418,11 +419,11 @@ void DownloadSongsSearchViewController::GetTopPlayed(int currentSearchIndex) {
         [this, currentSearchIndex](std::optional<ScoreSaber::Maps> page) {
             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, page] {
+                    [this, currentSearchIndex, page = std::move(page), error = Json::requestError] {
                         if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                             if (page && UpdatePagination(*page)) return;
                             if (page.has_value() && !page.value().GetData().empty()) {
-                                auto songs = page.value().GetData();
+                                const auto& songs = page.value().GetData();
                                 auto songsSize = songs.size();
                                 int songIndex = 0;
                                 for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -439,7 +440,7 @@ void DownloadSongsSearchViewController::GetTopPlayed(int currentSearchIndex) {
                                 }
                             }
                             else {
-                                if (!ScoreSaber::API::exception.empty()) loadingControl->ShowText(ScoreSaber::API::exception, true);
+                                if (!error.empty()) loadingControl->ShowText(error, true);
                                 else if (DownloadSongsSearchViewController::SearchQuery.empty()) loadingControl->ShowText("No Results,\nis your Internet working?", true);
                                 else loadingControl->ShowText("No Songs Found!", true);
                             }
@@ -456,11 +457,11 @@ void DownloadSongsSearchViewController::GetTopRanked(int currentSearchIndex) {
         [this, currentSearchIndex](std::optional<ScoreSaber::Maps> page) {
             if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                 BSML::MainThreadScheduler::Schedule(
-                    [this, currentSearchIndex, page] {
+                    [this, currentSearchIndex, page = std::move(page), error = Json::requestError] {
                         if (currentSearchIndex == DownloadSongsSearchViewController::searchIndex) {
                             if (page && UpdatePagination(*page)) return;
                             if (page.has_value() && !page.value().GetData().empty()) {
-                                auto songs = page.value().GetData();
+                                const auto& songs = page.value().GetData();
                                 auto songsSize = songs.size();
                                 int songIndex = 0;
                                 for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
@@ -477,7 +478,7 @@ void DownloadSongsSearchViewController::GetTopRanked(int currentSearchIndex) {
                                 }
                             }
                             else {
-                                if (!ScoreSaber::API::exception.empty()) loadingControl->ShowText(ScoreSaber::API::exception, true);
+                                if (!error.empty()) loadingControl->ShowText(error, true);
                                 else if (DownloadSongsSearchViewController::SearchQuery.empty()) loadingControl->ShowText("No Results,\nis your Internet working?", true);
                                 else loadingControl->ShowText("No Songs Found!", true);
                             }

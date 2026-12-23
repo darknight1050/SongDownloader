@@ -41,9 +41,11 @@ target_compile_options(${COMPILE_ID} PRIVATE -O3 -fvisibility=hidden
     "$<$<COMPILE_LANGUAGE:CXX>:-frtti;-fexceptions>")
 target_compile_definitions(${COMPILE_ID} PRIVATE
     VERSION="${MOD_VERSION}" MOD_ID="${MOD_ID}" VERSION_LONG=0)
-target_link_libraries(${COMPILE_ID} PRIVATE -llog -lz)
+# Resolve thread-local destructors in the NDK runtime before third-party libraries
+# can supply their own copy of __cxa_thread_atexit.
+target_link_libraries(${COMPILE_ID} PRIVATE -llog -lz -lc++abi)
 qpm_apply_toolchain(${COMPILE_ID})
-target_link_options(${COMPILE_ID} PRIVATE -Wl,--exclude-libs,ALL -Wl,--no-undefined)
+target_link_options(${COMPILE_ID} PRIVATE -Wl,--as-needed -Wl,--exclude-libs,ALL -Wl,--no-undefined)
 
 add_custom_command(
     TARGET ${COMPILE_ID}
@@ -53,3 +55,10 @@ add_custom_command(
     COMMAND ${CMAKE_STRIP} -d --strip-all "debug/lib${COMPILE_ID}.so" -o "lib${COMPILE_ID}.so"
     COMMENT "Create stripped and debug libraries"
 )
+
+add_executable(songdownloader-json-tests EXCLUDE_FROM_ALL tests/JsonTests.cpp)
+target_include_directories(songdownloader-json-tests PRIVATE include shared)
+target_compile_definitions(songdownloader-json-tests PRIVATE REFLECT_CPP_C_ARRAYS_OR_INHERITANCE)
+target_include_directories(songdownloader-json-tests SYSTEM PRIVATE
+    extern/includes/reflectcpp extern/includes/reflectcpp/rfl/thirdparty)
+target_link_libraries(songdownloader-json-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/extern/libs/libreflectcpp.so")
