@@ -1,7 +1,7 @@
 #pragma once
 
-#include "beatsaber-hook/shared/utils.hpp"
-#include "paper2_scotland2/shared/logger.hpp"
+#include "beatsaber-hook/utils.hpp"
+#include "paper2_scotland2/logger.hpp"
 
 //#define LOG_INFO(value...)
 #define LOG_INFO(str, ...) Paper::Logger::fmtLogTag<Paper::LogLevel::INF>(str, "SongDownloader" __VA_OPT__(, __VA_ARGS__))

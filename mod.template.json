@@ -1,18 +1,18 @@
 {
   "_QPVersion": "1.1.0",
-  "name": "${mod_name}",
+  "name": "SongDownloader",
   "id": "${mod_id}",
   "modloader": "Scotland2",
   "author": "darknight1050, EnderdracheLP, Metalit",
   "version": "${version}",
-  "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.45.3_30054",
+  "packageId": "${game_id}",
+  "packageVersion": "${game_version}",
   "description": "Download Custom Songs at Runtime",
   "coverImage": "cover.png",
   "dependencies": [],
   "modFiles": [],
   "lateModFiles": [
-    "${binary}"
+    "libsongdownloader.so"
   ],
   "libraryFiles": [],
   "fileCopies": [],

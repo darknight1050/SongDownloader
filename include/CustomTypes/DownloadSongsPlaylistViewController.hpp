@@ -1,11 +1,11 @@
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 
 #include "HMUI/ViewController.hpp"
 
-#include "playlistcore/shared/CustomTypes/CustomListSource.hpp"
-#include "playlistcore/shared/PlaylistCore.hpp"
+#include "playlistcore/CustomTypes/CustomListSource.hpp"
+#include "playlistcore/PlaylistCore.hpp"
 
 DECLARE_CLASS_CODEGEN(SongDownloader, DownloadSongsPlaylistViewController, HMUI::ViewController) {
 

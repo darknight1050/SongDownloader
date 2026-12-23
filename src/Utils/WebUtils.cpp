@@ -2,9 +2,11 @@
 
 #include "CustomLogger.hpp"
 
-#include "libcurl/shared/curl.h"
-#include "libcurl/shared/easy.h"
+#include "libcurl/curl.h"
+#include "libcurl/easy.h"
 #include <sstream>
+#include <thread>
+#include <utility>
 
 #define TIMEOUT 10
 #define USER_AGENT "QuestSongDownloader/" VERSION " (+https://github.com/darknight1050/SongDownloader)"
@@ -29,7 +31,7 @@ namespace WebUtils {
             {
                 ret << ch;
             }
-            else if ((ch == '%') && IS_HEXDIG(s[i+0]) && IS_HEXDIG(s[i+1]))
+            else if ((ch == '%') && i + 1 < s.size() && IS_HEXDIG(s[i+0]) && IS_HEXDIG(s[i+1]))
             {
                 ret << s.substr(i-1, 3);
                 i += 2;
@@ -92,16 +94,6 @@ namespace WebUtils {
         return newLength;
     }
 
-    std::optional<rapidjson::Document> GetJSON(std::string url) {
-        std::string data;
-        Get(url, data);
-        rapidjson::Document document;
-        document.Parse(data);
-        if(document.HasParseError() || !document.IsObject())
-            return std::nullopt;
-        return document;
-    }
-
     long Get(std::string url, std::string& val) {
         return Get(url, TIMEOUT, val);
     }
@@ -129,7 +121,7 @@ namespace WebUtils {
 
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, reinterpret_cast<void*>(&val));
         curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
-        curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);
+        curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
 
         curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 
@@ -140,8 +132,9 @@ namespace WebUtils {
         }
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
         curl_easy_cleanup(curl);
+        curl_slist_free_all(headers);
 
-        return httpCode;
+        return res == CURLE_OK ? httpCode : 0L;
     }
 
     struct ProgressUpdateWrapper {
@@ -177,14 +170,12 @@ namespace WebUtils {
                 ProgressUpdateWrapper* wrapper = new ProgressUpdateWrapper { progressUpdate };
                 if(progressUpdate) {
                     // Internal CURL progressmeter must be disabled if we provide our own callback
-                    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, false);
+                    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
                     curl_easy_setopt(curl, CURLOPT_XFERINFODATA, wrapper);
                     // Install the callback function
                     curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION,
                         +[] (void* clientp, curl_off_t dltotal, curl_off_t dlnow, curl_off_t ultotal, curl_off_t ulnow) {
-                            float percentage = (float)dlnow / (float)dltotal * 100.0f;
-                            if(isnan(percentage))
-                                percentage = 0.0f;
+                            float percentage = dltotal > 0 ? 100.0f * dlnow / dltotal : 0.0f;
                             reinterpret_cast<ProgressUpdateWrapper*>(clientp)->progressUpdate(percentage);
                             return 0;
                         }
@@ -194,7 +185,7 @@ namespace WebUtils {
                 long httpCode(0);
                 curl_easy_setopt(curl, CURLOPT_WRITEDATA, &val);
                 curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
-                curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);
+                curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
 
                 curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 
@@ -205,21 +196,11 @@ namespace WebUtils {
                 }
                 curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
                 curl_easy_cleanup(curl);
+                curl_slist_free_all(headers);
                 delete wrapper;
-                finished(httpCode, val);
+                finished(res == CURLE_OK ? httpCode : 0L, std::move(val));
             }
         );
         t.detach();
     }
-
-    void GetJSONAsync(std::string url, std::function<void(long, bool, rapidjson::Document&)> finished) {
-        GetAsync(url,
-            [finished] (long httpCode, std::string data) {
-                rapidjson::Document document;
-                document.Parse(data);
-                finished(httpCode, document.HasParseError() || !document.IsObject(), document);
-            }
-        );
-    }
-
 }

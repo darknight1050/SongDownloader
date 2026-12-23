@@ -1,14 +1,21 @@
 #pragma once
-#include "../TypeMacros.hpp"
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(UserDiffStats) {
-        ERROR_CHECK
-        GETTER_VALUE(int, Total, "total");
-        GETTER_VALUE(int, Easy, "easy");
-        GETTER_VALUE(int, Normal, "normal");
-        GETTER_VALUE(int, Hard, "hard");
-        GETTER_VALUE(int, Expert, "expert");
-        GETTER_VALUE(int, ExpertPlus, "expertPlus");
+    struct UserDiffStats {
+        int total{};
+        int easy{};
+        int normal{};
+        int hard{};
+        int expert{};
+        int expertPlus{};
+
+        const int& GetTotal() const { return total; }
+        const int& GetEasy() const { return easy; }
+        const int& GetNormal() const { return normal; }
+        const int& GetHard() const { return hard; }
+        const int& GetExpert() const { return expert; }
+        const int& GetExpertPlus() const { return expertPlus; }
+
+        bool operator==(const UserDiffStats&) const = default;
     };
 }

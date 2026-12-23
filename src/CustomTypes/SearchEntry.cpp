@@ -1,8 +1,9 @@
 #include "CustomTypes/DownloadSongsSearchViewController.hpp"
 
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Image.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML-Lite/Creation/Image.hpp"
 #include "CustomLogger.hpp"
+#include "Utils/ScoreSaberDownload.hpp"
 
 using namespace UnityEngine;
 using namespace UnityEngine::UI;
@@ -172,6 +173,7 @@ std::string SearchEntry::GetSongHash() {
         hash = map.GetVersions().front().GetHash();
     }
     else {
+        if (!BeatSaver::API::Detail::IsBeatSaverHash(SSsong.GetHash())) return {};
         hash = SSsong.GetHash();
     }
     std::transform(hash.begin(), hash.end(), hash.begin(), toupper);
@@ -183,7 +185,9 @@ void SearchEntry::UpdateDownloadProgress(bool checkLoaded) {
     if (checkLoaded) {
         downloadProgress = -1.0f;
         std::string hash = GetSongHash();
-        if (!hash.empty() && SongCore::API::Loading::GetLevelByHash(hash)) {
+        if (hash.empty()) {
+            status = SearchEntry::DownloadStatus::Unavailable;
+        } else if (SongCore::API::Loading::GetLevelByHash(hash)) {
             status = SearchEntry::DownloadStatus::Loaded;
             downloadProgress = 100.0f;
         } else if (status == SearchEntry::DownloadStatus::Loaded) {
@@ -195,6 +199,10 @@ void SearchEntry::UpdateDownloadProgress(bool checkLoaded) {
     // Update the download button text based on the current status
     switch (status)
     {
+        case SearchEntry::DownloadStatus::Unavailable:
+            SetButtonText(downloadButton.ptr(), "Unavailable");
+            downloadButton->set_interactable(false);
+            break;
         case SearchEntry::DownloadStatus::NotDownloaded:
             SetButtonText(downloadButton.ptr(), "Download");
             downloadButton->set_interactable(true);

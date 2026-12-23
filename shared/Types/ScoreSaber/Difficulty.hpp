@@ -1,12 +1,19 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <string>
 
 namespace ScoreSaber {
-    DECLARE_JSON_STRUCT(Difficulty_t) {
-        ERROR_CHECK
-        GETTER_VALUE(int, LeaderboardId, "leaderboardId");
-        GETTER_VALUE(int, Difficulty, "difficulty");
-        GETTER_VALUE(std::string, GameMode, "gameMode");
-        GETTER_VALUE(std::string, DifficultyRaw, "difficultyRaw");
+    struct Difficulty_t {
+        int leaderboardId{};
+        int difficulty{};
+        std::string gameMode;
+        std::string difficultyRaw;
+
+        const int& GetLeaderboardId() const { return leaderboardId; }
+        const int& GetDifficulty() const { return difficulty; }
+        const std::string& GetGameMode() const { return gameMode; }
+        const std::string& GetDifficultyRaw() const { return difficultyRaw; }
+
+        bool operator==(const Difficulty_t&) const = default;
     };
 }

@@ -59,3 +59,7 @@ mod.json
 /advanced-logging.ps1
 /BuildTools
 *.qmod
+*.qpkg
+qpm.settings.json
+toolchain.json
+!cmake/qpm-toolchain.cmake

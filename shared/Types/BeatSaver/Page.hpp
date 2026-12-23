@@ -1,23 +1,31 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <optional>
+#include <vector>
+
 #include "Beatmap.hpp"
 #include "User.hpp"
 
-#include <vector>
-
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(SearchInfo) {
-        GETTER_VALUE(int, Total, "total");
-        GETTER_VALUE(int, Pages, "pages");
+    struct SearchInfo {
+        int total{};
+        int pages{};
+
+        const int& GetTotal() const { return total; }
+        const int& GetPages() const { return pages; }
+
+        bool operator==(const SearchInfo&) const = default;
     };
 
-    DECLARE_JSON_STRUCT(Page) {
-        ERROR_CHECK
-        // All values are optional, as it is possible it will return no beatmap and just a user and also possible to just return a beatmap and no user as well as having both
-        // Returns beatmap results for searchQuery term, can be empty
-        GETTER_VALUE(std::vector<BeatSaver::Beatmap>, Docs, "docs");
-        GETTER_CLASS_OPTIONAL(BeatSaver::SearchInfo, Info, "info");
-        // Returns UserDetail for a Username with the searchQuery term, or std::nullopt if none is found.
-        GETTER_CLASS_OPTIONAL(BeatSaver::UserDetail, User, "user");
+    struct Page {
+        std::vector<BeatSaver::Beatmap> docs;
+        std::optional<BeatSaver::SearchInfo> info;
+        std::optional<BeatSaver::UserDetail> user;
+
+        const std::vector<BeatSaver::Beatmap>& GetDocs() const { return docs; }
+        std::optional<BeatSaver::SearchInfo> GetInfo() const { return info; }
+        std::optional<BeatSaver::UserDetail> GetUser() const { return user; }
+
+        bool operator==(const Page&) const = default;
     };
 }

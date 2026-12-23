@@ -1,102 +1,64 @@
-# include some defines automatically made by qpm
-include(qpm_defines.cmake)
+cmake_minimum_required(VERSION 3.22)
 
-cmake_minimum_required(VERSION 3.21)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/qpm2.json" QPM_MANIFEST)
+string(JSON COMPILE_ID GET "${QPM_MANIFEST}" id)
+string(JSON MOD_VERSION GET "${QPM_MANIFEST}" version)
+# Preserve the modloader ID used by existing SongDownloader installations.
+set(MOD_ID "SongDownloader")
+
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    if(NOT DEFINED CMAKE_ANDROID_NDK)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ndkpath.txt")
+            file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/ndkpath.txt" CMAKE_ANDROID_NDK LIMIT_COUNT 1)
+        elseif(DEFINED ENV{ANDROID_NDK_HOME})
+            set(CMAKE_ANDROID_NDK "$ENV{ANDROID_NDK_HOME}")
+        elseif(DEFINED ENV{ANDROID_NDK_LATEST_HOME})
+            set(CMAKE_ANDROID_NDK "$ENV{ANDROID_NDK_LATEST_HOME}")
+        else()
+            message(FATAL_ERROR "Run qpm2 ndk resolve or set ANDROID_NDK_HOME before building")
+        endif()
+    endif()
+    file(TO_CMAKE_PATH "${CMAKE_ANDROID_NDK}" CMAKE_ANDROID_NDK)
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_ANDROID_NDK}/build/cmake/android.toolchain.cmake")
+endif()
+set(ANDROID_PLATFORM 24)
+set(ANDROID_ABI arm64-v8a)
+set(ANDROID_STL c++_static)
+set(ANDROID_USE_LEGACY_TOOLCHAIN_FILE OFF)
+
 project(${COMPILE_ID})
+include(cmake/qpm-toolchain.cmake)
 
-# c++ standard
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
-# define that stores the actual source directory
-set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS "src/*.cpp" "src/*.c")
+add_library(${COMPILE_ID} SHARED ${sources} include/zip/src/zip.c)
+target_include_directories(${COMPILE_ID} PRIVATE . src include shared include/zip/src)
+target_compile_options(${COMPILE_ID} PRIVATE -O3 -fvisibility=hidden
+    "$<$<COMPILE_LANGUAGE:CXX>:-frtti;-fexceptions>")
+target_compile_definitions(${COMPILE_ID} PRIVATE
+    VERSION="${MOD_VERSION}" MOD_ID="${MOD_ID}" VERSION_LONG=0)
+# Resolve thread-local destructors in the NDK runtime before third-party libraries
+# can supply their own copy of __cxa_thread_atexit.
+target_link_libraries(${COMPILE_ID} PRIVATE -llog -lz -lc++abi)
+qpm_apply_toolchain(${COMPILE_ID})
+target_link_options(${COMPILE_ID} PRIVATE -Wl,--as-needed -Wl,--exclude-libs,ALL -Wl,--no-undefined)
 
-# compile options used
-add_link_options(-Wl,--exclude-libs,ALL)
-add_compile_options(-frtti -fPIE -fPIC -fexceptions -O3 -fvisibility=hidden)
-# compile definitions used
-add_compile_definitions(VERSION=\"${MOD_VERSION}\")
-add_compile_definitions(MOD_ID=\"${MOD_ID}\")
-add_compile_definitions(VERSION_LONG=0)
-
-# recursively get all src files
-RECURSE_FILES(cpp_file_list ${SOURCE_DIR}/*.cpp)
-RECURSE_FILES(c_file_list ${SOURCE_DIR}/*.c)
-
-RECURSE_FILES(inline_hook_c ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.c)
-RECURSE_FILES(inline_hook_cpp ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.cpp)
-
-list(APPEND c_file_list ${INCLUDE_DIR}/zip/src/zip.c)
-
-# add all src files to compile
-add_library(
-    ${COMPILE_ID}
-    SHARED
-    ${cpp_file_list}
-    ${c_file_list}
-    ${inline_hook_c}
-    ${inline_hook_cpp}
+add_custom_command(
+    TARGET ${COMPILE_ID}
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "debug"
+    COMMAND ${CMAKE_COMMAND} -E rename "lib${COMPILE_ID}.so" "debug/lib${COMPILE_ID}.so"
+    COMMAND ${CMAKE_STRIP} -d --strip-all "debug/lib${COMPILE_ID}.so" -o "lib${COMPILE_ID}.so"
+    COMMENT "Create stripped and debug libraries"
 )
 
-target_include_directories(${COMPILE_ID} PRIVATE .)
-
-# add src dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${SOURCE_DIR})
-# add include dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${INCLUDE_DIR})
-# add shared dir as include dir
-target_include_directories(${COMPILE_ID} PUBLIC ${SHARED_DIR})
-# rapidjson includes
-target_include_directories(${COMPILE_ID} PRIVATE ${EXTERN_DIR}/includes/beatsaber-hook/shared/rapidjson/include)
-# zip includes
-target_include_directories(${COMPILE_ID} PRIVATE include/zip/src)
-
-target_link_libraries(${COMPILE_ID} PRIVATE -llog -lz)
-# add extern stuff like libs and other includes
-include(extern.cmake)
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_STRIP} -g -S -d --strip-all
-            "lib${COMPILE_ID}.so" -o "stripped_lib${COMPILE_ID}.so"
-            COMMENT "Strip debug symbols done on final binary.")
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory debug
-        COMMENT "Make directory for debug symbols"
-        )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rename lib${COMPILE_ID}.so debug/lib${COMPILE_ID}.so
-            COMMENT "Move and rename the debug lib to debug folder since it has debug symbols"
-            )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rename stripped_lib${COMPILE_ID}.so lib${COMPILE_ID}.so
-            COMMENT "Rename the stripped lib to regular"
-            )
-
-foreach(so_file ${so_list})
-    cmake_path(GET so_file FILENAME file)
-
-    add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy ${so_file} debug/${file}
-        COMMENT "Copy so files for ndk stack"
-    )
-
-    add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_STRIP} -g -S -d --strip-all ${so_file} -o ${file}
-            COMMENT "Strip debug symbols from the dependencies")
-endforeach()
-
-foreach(a_file ${a_list})
-cmake_path(GET a_file FILENAME file)
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${a_file} debug/${file}
-    COMMENT "Copy a files for ndk stack")
-endforeach()
+add_executable(songdownloader-json-tests EXCLUDE_FROM_ALL tests/JsonTests.cpp)
+target_include_directories(songdownloader-json-tests PRIVATE include shared)
+target_compile_definitions(songdownloader-json-tests PRIVATE REFLECT_CPP_C_ARRAYS_OR_INHERITANCE)
+target_include_directories(songdownloader-json-tests SYSTEM PRIVATE
+    extern/includes/reflectcpp extern/includes/reflectcpp/rfl/thirdparty)
+target_link_libraries(songdownloader-json-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/extern/libs/libreflectcpp.so")

@@ -1,15 +1,23 @@
 #pragma once
-#include "../TypeMacros.hpp"
-#include <vector>
+
+#include <string>
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(Metadata) {
-        ERROR_CHECK
-        GETTER_VALUE(float, BPM, "bpm");
-        GETTER_VALUE(int, Duration, "duration");
-        GETTER_VALUE(std::string, SongName, "songName");
-        GETTER_VALUE(std::string, SongSubName, "songSubName");
-        GETTER_VALUE(std::string, SongAuthorName, "songAuthorName");
-        GETTER_VALUE(std::string, LevelAuthorName, "levelAuthorName");
+    struct Metadata {
+        float bpm{};
+        int duration{};
+        std::string songName;
+        std::string songSubName;
+        std::string songAuthorName;
+        std::string levelAuthorName;
+
+        const float& GetBPM() const { return bpm; }
+        const int& GetDuration() const { return duration; }
+        const std::string& GetSongName() const { return songName; }
+        const std::string& GetSongSubName() const { return songSubName; }
+        const std::string& GetSongAuthorName() const { return songAuthorName; }
+        const std::string& GetLevelAuthorName() const { return levelAuthorName; }
+
+        bool operator==(const Metadata&) const = default;
     };
 }

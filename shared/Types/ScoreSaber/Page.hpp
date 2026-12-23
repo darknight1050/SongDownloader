@@ -1,10 +1,15 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <vector>
+
 #include "Song.hpp"
 
 namespace ScoreSaber {
-    DECLARE_JSON_STRUCT(Page) {
-        ERROR_CHECK
-        GETTER_VALUE(std::vector<ScoreSaber::Song>, Songs, "songs");
+    struct Page {
+        std::vector<ScoreSaber::Song> songs;
+
+        const std::vector<ScoreSaber::Song>& GetSongs() const { return songs; }
+
+        bool operator==(const Page&) const = default;
     };
 }

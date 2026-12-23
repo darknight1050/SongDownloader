@@ -1,13 +1,23 @@
 #pragma once
-#include "../TypeMacros.hpp"
+
+#include <optional>
 
 namespace BeatSaver {
-    DECLARE_JSON_STRUCT(Stats) {
-        ERROR_CHECK
-        GETTER_VALUE_DEFAULT(int, Plays, -1, "plays");
-        GETTER_VALUE_DEFAULT(int, Downloads, -1, "downloads");
-        GETTER_VALUE(int, UpVotes, "upvotes");
-        GETTER_VALUE(int, DownVotes, "downvotes");
-        GETTER_VALUE(float, Score, "score");
+    struct Stats {
+        static constexpr int unknown = -1;
+
+        std::optional<int> plays;
+        std::optional<int> downloads;
+        int upvotes{};
+        int downvotes{};
+        float score{};
+
+        const int& GetPlays() const { return plays ? *plays : unknown; }
+        const int& GetDownloads() const { return downloads ? *downloads : unknown; }
+        const int& GetUpVotes() const { return upvotes; }
+        const int& GetDownVotes() const { return downvotes; }
+        const float& GetScore() const { return score; }
+
+        bool operator==(const Stats&) const = default;
     };
 }

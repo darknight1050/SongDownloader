@@ -9,22 +9,23 @@
 #include "HMUI/InputFieldView.hpp"
 #include "TMPro/TextMeshProUGUI.hpp"
 
-#include "custom-types/shared/macros.hpp"
-#include "beatsaber-hook/shared/safeptr.hpp"
+#include "custom-types/macros.hpp"
+#include "beatsaber-hook/safeptr.hpp"
 #include "GlobalNamespace/LevelSelectionFlowCoordinator.hpp"
 #include "GlobalNamespace/SoloFreePlayFlowCoordinator.hpp"
 #include "Types/BeatSaver/Page.hpp"
 #include "Types/ScoreSaber/Page.hpp"
 #include "Types/ScoreSaber/Maps.hpp"
 
-#include "songcore/shared/SongCore.hpp"
+#include "songcore/SongCore.hpp"
 
 #include "BeatSaverAPI.hpp"
 #include "ScoreSaberAPI.hpp"
 
-#include "bsml/shared/BSML.hpp"
-#include "bsml/shared/BSML/MainThreadScheduler.hpp"
+#include "bsml/BSML.hpp"
+#include "bsml/BSML/MainThreadScheduler.hpp"
 
+#include <atomic>
 #include <vector>
 
 #define MAX_SPRITES 150
@@ -53,6 +54,7 @@ namespace SongDownloader {
             Downloaded = 2,
             Loaded = 3,
             Failed = 4,
+            Unavailable = 5,
         };
 
         DownloadStatus status = DownloadStatus::NotDownloaded;
@@ -99,7 +101,7 @@ public:
     void GoToSong(SongDownloader::SearchEntry entry);
     void EnterSolo(GlobalNamespace::BeatmapLevel* level);
 
-    static int searchIndex;
+    static std::atomic<int> searchIndex;
 
     static int searchPage;
     static int lastSearchPage;
