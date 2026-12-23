@@ -4,6 +4,7 @@
 
 #include "Utils/JsonRequest.hpp"
 #include "Utils/MediaRequest.hpp"
+#include "Utils/ScoreSaberRequest.hpp"
 #include "Utils/FileUtils.hpp"
 
 #include "zip.h"
@@ -49,7 +50,7 @@ namespace BeatSaver::API {
         std::stringstream searchStream;
         searchStream << API_URL "/search/text/" << pageIndex;
         searchStream << "?sortOrder=" << sortOrder;
-        if (!query.empty()) searchStream << "&q=" << query;
+        if (!query.empty()) searchStream << "&q=" << WebUtils::EncodeQueryValue(query);
         if (!ME.empty()) searchStream << "&me=" << ME;
         if (!NE.empty()) searchStream << "&noodle=" << NE;
         if (!Chroma.empty()) searchStream << "&chroma=" << Chroma;
@@ -59,7 +60,7 @@ namespace BeatSaver::API {
 
     std::optional<BeatSaver::Page> LatestPaged(bool automapper, std::string after) {
         auto url = after.empty() ? fmt::format(API_URL "/maps/latest?automapper={}", automapper)
-                                 : fmt::format(API_URL "/maps/latest?after={}&automapper={}", after, automapper);
+                                 : fmt::format(API_URL "/maps/latest?after={}&automapper={}", WebUtils::EncodeQueryValue(after), automapper);
         return Json::Get<Page>("BeatSaver", std::move(url), exception);
     }
 
@@ -133,7 +134,7 @@ namespace BeatSaver::API {
         std::stringstream searchStream;
         searchStream << API_URL "/search/text/" << pageIndex;
         searchStream << "?sortOrder=" << sortOrder;
-        if (!query.empty()) searchStream << "&q=" << query;
+        if (!query.empty()) searchStream << "&q=" << WebUtils::EncodeQueryValue(query);
         if (!automapper.empty()) searchStream << "&automapper=" << automapper;
         if (!ranked.empty()) searchStream << "&ranked=" << ranked;
         if (!ME.empty()) searchStream << "&me=" << ME;
@@ -175,6 +176,10 @@ namespace BeatSaver::API {
     void DownloadBeatmapAsync(const ScoreSaber::Song& song, std::function<void(bool)> finished, std::function<void(float)> progressUpdate) {
         // Probably a deprecated method of downloading maps, but at least will work if map has isn't up to date https://api.beatsaver.com/download/key/1b236
         std::string hash = song.GetId();
+        if (!ScoreSaber::API::Detail::IsBeatSaverHash(hash)) {
+            if (finished) finished(true);
+            return;
+        }
         std::transform(hash.begin(), hash.end(), hash.begin(), tolower);
         WebUtils::GetAsync(fmt::format(CDN_URL "{}.zip", hash), Media::Timeout,
             [song, finished](long httpCode, std::string data) {
@@ -196,6 +201,10 @@ namespace BeatSaver::API {
     }
 
     void DownloadBeatmapAsync(const ScoreSaber::Map& map, std::function<void(bool)> finished, std::function<void(float)> progressUpdate) {
+        if (!ScoreSaber::API::Detail::IsBeatSaverHash(map.GetHash())) {
+            if (finished) finished(true);
+            return;
+        }
         GetBeatmapByHashAsync(map.GetHash(), [finished, progressUpdate](const std::optional<BeatSaver::Beatmap>& beatmap) {
             if (beatmap)
                 DownloadBeatmapAsync(*beatmap, finished, progressUpdate);

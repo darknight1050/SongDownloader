@@ -121,6 +121,26 @@ namespace {
         CHECK(url.contains("page=2&") && url.contains("search=a%20%26%20b") && url.contains("status=RANKED"));
     }
 
+    void RequestTests() {
+        using WebUtils::EncodeQueryValue;
+        CHECK(EncodeQueryValue("Rock & Roll") == "Rock%20%26%20Roll");
+        CHECK(EncodeQueryValue("R&B") == "R%26B");
+        CHECK(EncodeQueryValue("C++ #1 100%") == "C%2B%2B%20%231%20100%25");
+        CHECK(EncodeQueryValue("a=b&c") == "a%3Db%26c");
+        CHECK(EncodeQueryValue("2020-01-08T00:00:00.000+02:00") == "2020-01-08T00%3A00%3A00.000%2B02%3A00");
+
+        using namespace ScoreSaber::API;
+        CHECK(!Detail::MapsURL(ListCategory::Trending, "", {}, {}, 0).contains("status="));
+        CHECK(Detail::MapsURL(ListCategory::Trending, "", true, {}, 0).ends_with("&status=RANKED"));
+        CHECK(Detail::MapsURL(ListCategory::Trending, "", false, {}, 0).ends_with("&status=UNRANKED,QUALIFIED,LOVED"));
+        CHECK(Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971E"));
+        CHECK(Detail::IsBeatSaverHash("e0f1a577cc8f78ca508b73d48bd624ade7a05a45"));
+        CHECK(!Detail::IsBeatSaverHash(""));
+        CHECK(!Detail::IsBeatSaverHash("ost_GoneForGood"));
+        CHECK(!Detail::IsBeatSaverHash("CF9CB604BF1D8F17021BB20CD5CDE220"));
+        CHECK(!Detail::IsBeatSaverHash("0B0AD0F34B2D0687A9794BCF5019100FDA06971Z"));
+    }
+
     void MediaTests() {
         namespace Media = SongDownloader::Media;
         using ScoreSaber::API::Detail::CoverURL;
@@ -185,6 +205,7 @@ namespace WebUtils {
 int main() {
     BeatSaverTests();
     ScoreSaberTests();
+    RequestTests();
     ErrorTests();
     MediaTests();
     namespace Json = SongDownloader::Json;

@@ -54,6 +54,7 @@ namespace SongDownloader {
             Downloaded = 2,
             Loaded = 3,
             Failed = 4,
+            Unavailable = 5,
         };
 
         DownloadStatus status = DownloadStatus::NotDownloaded;

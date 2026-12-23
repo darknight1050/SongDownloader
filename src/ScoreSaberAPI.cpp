@@ -75,7 +75,7 @@ namespace ScoreSaber::API {
     }
 
     void SearchSSAsync(std::string query, SearchType list, std::function<void(std::optional<ScoreSaber::Page>)> finished, bool ranked, int pageIndex, int amount) {
-        Json::GetAsync("ScoreSaber", fmt::format(API_URL_DEPRECATED "&cat={}&limit={}&page={}&ranked={}&search={}", static_cast<int>(list), amount, ++pageIndex, int(ranked), query), exception, std::move(finished));
+        Json::GetAsync("ScoreSaber", fmt::format(API_URL_DEPRECATED "&cat={}&limit={}&page={}&ranked={}&search={}", static_cast<int>(list), amount, ++pageIndex, int(ranked), WebUtils::EncodeQueryValue(query)), exception, std::move(finished));
     }
 
     void SearchAsync(std::string query, ListCategory list, std::function<void(std::optional<ScoreSaber::Maps>)> finished, std::optional<bool> ranked, std::optional<bool> qualified, std::optional<bool> unique, int pageIndex) {

@@ -136,8 +136,8 @@ void DownloadSongsSearchViewController::CreateEntries(Transform* parent) {
                     this->GoToSong(entry);
                     return;
                 }
-                if (!entry.IsEnabled() || entry.status == SearchEntry::DownloadStatus::Downloading ||
-                    entry.status == SearchEntry::DownloadStatus::Downloaded) return;
+                if (!entry.IsEnabled() || (entry.status != SearchEntry::DownloadStatus::NotDownloaded &&
+                    entry.status != SearchEntry::DownloadStatus::Failed)) return;
                 const auto hash = entry.GetSongHash();
                 if (hash.empty()) return;
                 entry.status = SearchEntry::DownloadStatus::Downloading;
@@ -373,7 +373,7 @@ void DownloadSongsSearchViewController::GetTrending(int currentSearchIndex) {
                 );
             }
         },
-        true, std::nullopt, true, DownloadSongsSearchViewController::searchPage); // TODO: Possibly add option to search by qualified, for now just nullopt on that parameter
+        StringToBool(getModConfig().Ranked.GetValue()), std::nullopt, true, DownloadSongsSearchViewController::searchPage);
 }
 
 void DownloadSongsSearchViewController::GetLatestRanked(int currentSearchIndex) {
