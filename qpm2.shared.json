@@ -3,7 +3,7 @@
   "config": {
     "configVersion": "2.0.0",
     "id": "songdownloader",
-    "version": "0.9.2",
+    "version": "0.10.1",
     "additionalData": {
       "description": "Download custom songs at runtime",
       "author": "",
@@ -41,11 +41,11 @@
     },
     "dependencies": {
       "beatsaber-hook": {
-        "versionRange": "^10.0.0",
+        "versionRange": "^10.1.0",
         "qmod": "required"
       },
       "beatsaverplusplus": {
-        "versionRange": "^0.3.0",
+        "versionRange": "^0.3.1",
         "qmod": "required"
       },
       "bs-cordl": {
@@ -53,15 +53,15 @@
         "qmod": "none"
       },
       "bsml": {
-        "versionRange": "^0.7.0",
+        "versionRange": "^0.7.1",
         "qmod": "required"
       },
       "custom-types": {
-        "versionRange": "^1.1.0",
+        "versionRange": "^1.1.1",
         "qmod": "required"
       },
       "flamingo": {
-        "versionRange": "^1.3.3",
+        "versionRange": "^1.3.4",
         "qmod": "required"
       },
       "libcurl": {
@@ -69,15 +69,15 @@
         "qmod": "required"
       },
       "metacore-bs": {
-        "versionRange": "^1.1.1",
+        "versionRange": "^1.1.2",
         "qmod": "required"
       },
       "paper2_scotland2": {
-        "versionRange": "^4.8.1",
+        "versionRange": "^4.9.0",
         "qmod": "required"
       },
       "playlistcore": {
-        "versionRange": "^1.7.4",
+        "versionRange": "^1.7.5",
         "qmod": "required"
       },
       "reflectcpp": {
@@ -85,21 +85,21 @@
         "qmod": "required"
       },
       "song-details": {
-        "versionRange": "^2.0.0",
+        "versionRange": "^2.0.1",
         "qmod": "required"
       },
       "songcore": {
-        "versionRange": "^1.4.0",
+        "versionRange": "^1.4.1",
         "qmod": "required"
       }
     },
     "devDependencies": {
       "config-utils": {
-        "versionRange": "^3.2.0",
+        "versionRange": "^3.2.1",
         "qmod": "none"
       },
       "scotland2": {
-        "versionRange": "^0.1.10",
+        "versionRange": "^0.2.0",
         "qmod": "none"
       }
     },
@@ -108,16 +108,16 @@
   },
   "restoredDependencies": {
     "beatsaber-hook": {
-      "restoredVersion": "10.0.0",
-      "qpkgChecksum": "8044cb3c1bac4959443e696d618f9974a2e42aecc4f5d663ec4c275b2d69b532",
+      "restoredVersion": "10.1.0",
+      "qpkgChecksum": "cbd28dda50ad6eee2eb8efdb7e403e03cef36c911841bffbee158b88abb021e2",
       "restoredBinaries": [
         "build/libbeatsaber-hook.so"
       ],
       "restoredEnv": {}
     },
     "beatsaverplusplus": {
-      "restoredVersion": "0.3.0",
-      "qpkgChecksum": "37e65d7956c3024454e86aeb644bb793ba3fefecb90a917d31381c3f0cce8528",
+      "restoredVersion": "0.3.1",
+      "qpkgChecksum": "8f70e40ca4d6b2a5ea0c97edd1d2581bd5f57177d0ea57c4e30e489806ee1350",
       "restoredBinaries": [
         "build/libbeatsaverplusplus.so"
       ],
@@ -133,30 +133,30 @@
       }
     },
     "bsml": {
-      "restoredVersion": "0.7.0",
-      "qpkgChecksum": "4120405b361be0a89f6c89cc27af49eda55ef4a63a9d456f5d60fd88b47a93aa",
+      "restoredVersion": "0.7.1",
+      "qpkgChecksum": "f83875a49515b1fffe54c4e8771860eaf69576ce4c70d4e629d33356fdc949f2",
       "restoredBinaries": [
         "build/libbsml.so"
       ],
       "restoredEnv": {}
     },
     "config-utils": {
-      "restoredVersion": "3.2.0",
-      "qpkgChecksum": "750ea838a7d9e4b63898708510ec93e52cbda0fa7ba855e2d72d6c8b6353aee1",
+      "restoredVersion": "3.2.1",
+      "qpkgChecksum": "7e6af6b4926b028b18afe947741cd2765272b76d761f75470537a4e86472c842",
       "restoredBinaries": [],
       "restoredEnv": {}
     },
     "custom-types": {
-      "restoredVersion": "1.1.0",
-      "qpkgChecksum": "8f71f446e09d9f32e8721564c63aabf7736508de3221bfdc776d6894c47f3614",
+      "restoredVersion": "1.1.1",
+      "qpkgChecksum": "ccb440d4f61957d907ddedf57457240f04768fbd6012eb235b2e8777502ce2e6",
       "restoredBinaries": [
         "build/libcustom-types.so"
       ],
       "restoredEnv": {}
     },
     "flamingo": {
-      "restoredVersion": "1.3.3",
-      "qpkgChecksum": "0e0e706fd3130af5930d04a264289c05ad3dde14d8a75d63de8b7d3e31f02eac",
+      "restoredVersion": "1.3.4",
+      "qpkgChecksum": "a80da814f2312fa9d92ee012adeaee0ef028dc6aba15abbe9553be5982d8b51b",
       "restoredBinaries": [
         "build/libflamingo.so"
       ],
@@ -169,8 +169,8 @@
       "restoredEnv": {}
     },
     "lapiz": {
-      "restoredVersion": "0.4.0",
-      "qpkgChecksum": "b2a35a553fead05b1de719462348a1681db9c5ae7002deba3a00741be8d94ed3",
+      "restoredVersion": "0.4.1",
+      "qpkgChecksum": "7b2a466244107184ab96f1ba03dc313e4e5296ac600b6f9aa545c8819f8baa49",
       "restoredBinaries": [
         "build/liblapiz.so"
       ],
@@ -191,32 +191,32 @@
       "restoredEnv": {}
     },
     "metacore": {
-      "restoredVersion": "2.0.7",
-      "qpkgChecksum": "95e23721c44f3f373f0ccb5b2c943fbb465601bd27c2fb266714820dd77dff86",
+      "restoredVersion": "2.0.8",
+      "qpkgChecksum": "9daf4289cd8f1113fd813bd8e0fb719caa80f74af9b1aa7edafcb87cc8aee21d",
       "restoredBinaries": [
         "build/libmetacore.so"
       ],
       "restoredEnv": {}
     },
     "metacore-bs": {
-      "restoredVersion": "1.1.1",
-      "qpkgChecksum": "8edcbadc5ae16b418b662a25978aeb7cc5177c0b6c313da42bfa272777507100",
+      "restoredVersion": "1.1.2",
+      "qpkgChecksum": "e6d4354bb6bf583d332239c4f66976be4196a09ae5a6558d0e02eb8ad8538190",
       "restoredBinaries": [
         "build/libmetacore-bs.so"
       ],
       "restoredEnv": {}
     },
     "paper2_scotland2": {
-      "restoredVersion": "4.8.1",
-      "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
+      "restoredVersion": "4.9.0",
+      "qpkgChecksum": "89c71c75d4c1a000807d7201a7cae8f9e850e5e2ee721398db1e25e035df02fc",
       "restoredBinaries": [
         "build/arm64-v8a/libpaper2_scotland2.so"
       ],
       "restoredEnv": {}
     },
     "playlistcore": {
-      "restoredVersion": "1.7.4",
-      "qpkgChecksum": "eb1fa63b47c602c28c54d38882b0dad23b302536349bd318f2073effe44bec78",
+      "restoredVersion": "1.7.5",
+      "qpkgChecksum": "9aa0dd284cbc7bba7c5b526adaa3c7122e43885e1a7f47cbb62fa3d71b60cbe5",
       "restoredBinaries": [
         "build/libplaylistcore.so"
       ],
@@ -231,24 +231,24 @@
       "restoredEnv": {}
     },
     "scotland2": {
-      "restoredVersion": "0.1.10",
-      "qpkgChecksum": "3588cd163e5cf7c6dd00e2a09d314fe0fd91f1224c47c27d79a5a7ba636804dd",
+      "restoredVersion": "0.2.0",
+      "qpkgChecksum": "8beee8a6bda628d0aec930e28c8fbf5a826b2234338990c154d1e59beb53d1a9",
       "restoredBinaries": [
         "build/libsl2.so"
       ],
       "restoredEnv": {}
     },
     "song-details": {
-      "restoredVersion": "2.0.0",
-      "qpkgChecksum": "4f656a1a2a7e6ed284bbaef76daa6d65a81ce1af3b90388d6b74f59b1e89246e",
+      "restoredVersion": "2.0.1",
+      "qpkgChecksum": "9ce4985d1d11b9c31bace85e1fdc177c8efe4c8117ed640044e70229c91bda9a",
       "restoredBinaries": [
         "build/libsongdetails.so"
       ],
       "restoredEnv": {}
     },
     "songcore": {
-      "restoredVersion": "1.4.0",
-      "qpkgChecksum": "c08fb5ad172900648e3a765535e4272541dc5efe0c6a60e72e7f7e4bf926b415",
+      "restoredVersion": "1.4.1",
+      "qpkgChecksum": "aa32de2985a2bb6684dd81ee88a7f6e690aff94926e246fa29167aefe6d4ace4",
       "restoredBinaries": [
         "build/libsongcore.so"
       ],
